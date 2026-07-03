@@ -1,0 +1,31 @@
+# ============================================================
+# IPMSM Motor Parameters
+# ============================================================
+# These are loaded to the ROS Parameter Server by the launch file.
+# The Gazebo plugin reads them from the SDF tags in the URDF,
+# but this YAML serves as documentation and can be used by
+# external controller nodes.
+# ============================================================
+
+motor:
+  # --- Electrical Parameters ---
+  Rs: 2.875              # Stator resistance [Ohm]
+  Ld: 0.0085             # d-axis inductance [H] (8.5 mH)
+  Lq: 0.0228             # q-axis inductance [H] (22.8 mH)
+  flux_linkage: 0.175    # PM flux linkage λpm [Wb]
+  pole_pairs: 4          # Number of pole pairs P
+
+  # --- Mechanical Parameters ---
+  J: 0.0008              # Rotor moment of inertia [kg·m²]
+  B: 0.001               # Viscous damping coefficient [N·m·s/rad]
+
+  # --- Limits ---
+  Vdc: 300.0             # DC bus voltage [V]
+  max_current: 20.0      # Maximum allowable phase current [A]
+  max_speed: 6000.0      # Maximum speed [RPM]
+
+  # --- Derived Values (for reference) ---
+  # Rated torque: ~3.5 N·m (at rated current)
+  # Rated speed: ~1500 RPM
+  # Back EMF constant Ke = P * λpm = 4 * 0.175 = 0.7 V/(rad/s)
+  # Torque constant (SPMSM approx) Kt = 1.5 * P * λpm = 1.5 * 4 * 0.175 = 1.05 N·m/A

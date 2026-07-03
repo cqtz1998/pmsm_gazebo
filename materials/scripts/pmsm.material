@@ -1,0 +1,212 @@
+// OGRE material scripts for PMSM Gazebo model
+// These enable proper transparency and colors in Gazebo
+
+material PMSM/HousingBlue
+{
+  technique
+  {
+    pass
+    {
+      ambient  0.10 0.28 0.58 0.25
+      diffuse  0.15 0.38 0.68 0.25
+      specular 0.30 0.32 0.45 0.25 16.0
+
+      scene_blend alpha_blend
+      depth_write off
+    }
+  }
+}
+
+material PMSM/HousingRing
+{
+  technique
+  {
+    pass
+    {
+      ambient  0.06 0.18 0.42 1.0
+      diffuse  0.08 0.24 0.48 1.0
+      specular 0.20 0.20 0.30 1.0 8.0
+    }
+  }
+}
+
+material PMSM/BasePlate
+{
+  technique
+  {
+    pass
+    {
+      ambient  0.14 0.16 0.20 1.0
+      diffuse  0.18 0.20 0.25 1.0
+      specular 0.08 0.08 0.10 1.0 4.0
+    }
+  }
+}
+
+material PMSM/BoltHole
+{
+  technique
+  {
+    pass
+    {
+      ambient  0.02 0.02 0.02 1.0
+      diffuse  0.04 0.04 0.04 1.0
+    }
+  }
+}
+
+material PMSM/LiftingEye
+{
+  technique
+  {
+    pass
+    {
+      ambient  0.52 0.55 0.58 1.0
+      diffuse  0.63 0.66 0.69 1.0
+      specular 0.40 0.41 0.43 1.0 32.0
+    }
+  }
+}
+
+material PMSM/FanCover
+{
+  technique
+  {
+    pass
+    {
+      ambient  0.07 0.08 0.12 1.0
+      diffuse  0.10 0.12 0.16 1.0
+      specular 0.06 0.06 0.08 1.0 4.0
+    }
+  }
+}
+
+material PMSM/EndCap
+{
+  technique
+  {
+    pass
+    {
+      ambient  0.22 0.24 0.28 1.0
+      diffuse  0.28 0.30 0.35 1.0
+      specular 0.20 0.21 0.23 1.0 16.0
+    }
+  }
+}
+
+material PMSM/StatorCore
+{
+  technique
+  {
+    pass
+    {
+      ambient  0.30 0.28 0.32 1.0
+      diffuse  0.38 0.36 0.40 1.0
+      specular 0.10 0.09 0.11 1.0 8.0
+    }
+  }
+}
+
+material PMSM/CopperWinding
+{
+  technique
+  {
+    pass
+    {
+      ambient  0.75 0.38 0.06 1.0
+      diffuse  0.94 0.52 0.10 1.0
+      specular 0.60 0.45 0.20 1.0 64.0
+    }
+  }
+}
+
+material PMSM/TerminalBox
+{
+  technique
+  {
+    pass
+    {
+      ambient  0.06 0.07 0.10 1.0
+      diffuse  0.09 0.10 0.13 1.0
+      specular 0.04 0.04 0.05 1.0 4.0
+    }
+  }
+}
+
+material PMSM/RotorCore
+{
+  technique
+  {
+    pass
+    {
+      ambient  0.33 0.31 0.36 1.0
+      diffuse  0.43 0.41 0.46 1.0
+      specular 0.10 0.09 0.11 1.0 8.0
+    }
+  }
+}
+
+material PMSM/MagnetRed
+{
+  technique
+  {
+    pass
+    {
+      ambient  0.72 0.08 0.04 1.0
+      diffuse  0.90 0.14 0.06 1.0
+      specular 0.15 0.08 0.05 1.0 8.0
+    }
+  }
+}
+
+material PMSM/EndRingAlu
+{
+  technique
+  {
+    pass
+    {
+      ambient  0.55 0.57 0.60 1.0
+      diffuse  0.70 0.72 0.75 1.0
+      specular 0.35 0.36 0.38 1.0 24.0
+    }
+  }
+}
+
+material PMSM/ShaftSteel
+{
+  technique
+  {
+    pass
+    {
+      ambient  0.62 0.64 0.68 1.0
+      diffuse  0.76 0.78 0.81 1.0
+      specular 0.50 0.51 0.53 1.0 48.0
+    }
+  }
+}
+
+material PMSM/Keyway
+{
+  technique
+  {
+    pass
+    {
+      ambient  0.12 0.12 0.12 1.0
+      diffuse  0.20 0.20 0.20 1.0
+      specular 0.02 0.02 0.02 1.0 4.0
+    }
+  }
+}
+
+material PMSM/FanPlastic
+{
+  technique
+  {
+    pass
+    {
+      ambient  0.08 0.10 0.14 1.0
+      diffuse  0.14 0.16 0.20 1.0
+      specular 0.04 0.04 0.05 1.0 4.0
+    }
+  }
+}

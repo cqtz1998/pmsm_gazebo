@@ -1,0 +1,524 @@
+<?xml version="1.0"?>
+<robot name="ipmsm_motor" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- IPMSM Motor - Industrial cross-section model                     -->
+  <!-- Z-axis = shaft centerline, -Z = fan end, +Z = output shaft       -->
+
+  <!-- ===== Geometry ===== -->
+  <xacro:property name="hsg_r"        value="0.080" />
+  <xacro:property name="hsg_len"      value="0.220" />
+  <xacro:property name="hsg_wall"     value="0.010" />
+
+  <!-- Mounting base -->
+  <xacro:property name="base_w"       value="0.180" />
+  <xacro:property name="base_h"       value="0.016" />
+  <xacro:property name="base_len"     value="0.280" />
+  <xacro:property name="rib_t"        value="0.008" />
+  <xacro:property name="rib_count"    value="5" />
+  <xacro:property name="foot_r"       value="0.0055" />
+  <xacro:property name="foot_dist_x"  value="0.065" />
+  <xacro:property name="foot_off_z"   value="0.090" />
+
+  <!-- Lifting eye -->
+  <xacro:property name="eye_ring_r"   value="0.018" />
+  <xacro:property name="eye_ring_t"   value="0.005" />
+  <xacro:property name="eye_base_r"   value="0.012" />
+  <xacro:property name="eye_base_h"   value="0.015" />
+
+  <!-- Fan cover -->
+  <xacro:property name="fcov_r"       value="0.088" />
+  <xacro:property name="fcov_len"     value="0.065" />
+  <xacro:property name="fcov_gap"     value="0.004" />
+  <xacro:property name="fcov_vent_n"  value="16" />
+
+  <!-- Front end cap (stepped) -->
+  <xacro:property name="ecap1_r"      value="0.084" />
+  <xacro:property name="ecap1_len"    value="0.012" />
+  <xacro:property name="ecap2_r"      value="0.065" />
+  <xacro:property name="ecap2_len"    value="0.010" />
+  <xacro:property name="ecap3_r"      value="0.048" />
+  <xacro:property name="ecap3_len"    value="0.014" />
+  <xacro:property name="ecap_hole_r"  value="0.020" />
+
+  <!-- Stator core -->
+  <xacro:property name="score_r"      value="0.070" />
+  <xacro:property name="score_inner"  value="0.044" />
+  <xacro:property name="score_len"    value="0.180" />
+
+  <!-- End windings (torus-like) -->
+  <xacro:property name="wndg_major_r" value="0.048" />
+  <xacro:property name="wndg_minor_r" value="0.012" />
+  <xacro:property name="wndg_off_z"   value="0.095" />
+
+  <!-- Rotor core -->
+  <xacro:property name="rcore_r"      value="0.042" />
+  <xacro:property name="rcore_len"    value="0.180" />
+
+  <!-- End rings with vanes -->
+  <xacro:property name="ering_r"      value="0.044" />
+  <xacro:property name="ering_w"      value="0.012" />
+  <xacro:property name="ering_vane_n" value="16" />
+
+  <!-- Shaft (stepped) -->
+  <xacro:property name="shaft_c_r"    value="0.018" />
+  <xacro:property name="shaft_m_r"    value="0.013" />
+  <xacro:property name="shaft_o_r"    value="0.010" />
+  <xacro:property name="shaft_out"    value="0.055" />
+  <xacro:property name="shaft_rear"   value="0.045" />
+  <xacro:property name="kw_w"         value="0.005" />
+  <xacro:property name="kw_d"         value="0.0035" />
+  <xacro:property name="kw_len"       value="0.035" />
+
+  <!-- Cooling fan -->
+  <xacro:property name="fan_hub_r"    value="0.014" />
+  <xacro:property name="fan_hub_len"  value="0.018" />
+  <xacro:property name="fan_blade_r"  value="0.058" />
+  <xacro:property name="fan_blade_t"  value="0.003" />
+  <xacro:property name="fan_blade_w"  value="0.016" />
+  <xacro:property name="fan_blade_n"  value="7" />
+
+  <!-- Terminal box -->
+  <xacro:property name="tbox_x"       value="0.080" />
+  <xacro:property name="tbox_y"       value="0.055" />
+  <xacro:property name="tbox_z"       value="0.065" />
+  <xacro:property name="tbox_off_z"   value="-0.04" />
+
+  <!-- Package path (passed from launch file via xacro arg) -->
+  <xacro:property name="pkg_path"      value="." />
+
+  <!-- Motor electrical -->
+  <xacro:property name="Rs"            value="2.875" />
+  <xacro:property name="Ld"            value="0.0085" />
+  <xacro:property name="Lq"            value="0.0228" />
+  <xacro:property name="flux_linkage"  value="0.175" />
+  <xacro:property name="pole_pairs"    value="4" />
+  <xacro:property name="rotor_inertia" value="0.0008" />
+  <xacro:property name="damping_coeff" value="0.001" />
+  <xacro:property name="Vdc"           value="300.0" />
+  <xacro:property name="max_current"   value="20.0" />
+  <xacro:property name="update_rate"   value="10000.0" />
+  <xacro:property name="initial_angle" value="0.0" />
+
+  <!-- ================================================================ -->
+  <!-- WORLD                                                             -->
+  <!-- ================================================================ -->
+  <link name="world"/>
+
+  <!-- ================================================================ -->
+  <!-- STATOR LINK                                                       -->
+  <!-- ================================================================ -->
+  <link name="stator_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="15.0" />
+      <inertia ixx="0.10" ixy="0" ixz="0" iyy="0.10" iyz="0" izz="0.04" />
+    </inertial>
+
+    <!-- ===== MOUNTING BASE ===== -->
+    <!-- Bottom plate -->
+    <visual name="base_plate">
+      <origin xyz="0 ${-hsg_r-rib_t-base_h/2} 0" rpy="0 0 0"/>
+      <geometry><box size="${base_w} ${base_h} ${base_len}"/></geometry>
+    </visual>
+
+    <!-- Reinforcement ribs (vertical plates between housing and base) -->
+    <xacro:macro name="rib" params="z_offset">
+      <visual>
+        <origin xyz="0 ${-hsg_r-rib_t/2} ${z_offset}" rpy="0 0 0"/>
+        <geometry><box size="${base_w} ${rib_t} 0.008"/></geometry>
+      </visual>
+    </xacro:macro>
+    <xacro:rib z_offset="${-base_len*0.35}"/>
+    <xacro:rib z_offset="${-base_len*0.15}"/>
+    <xacro:rib z_offset="${0.0}"/>
+    <xacro:rib z_offset="${base_len*0.15}"/>
+    <xacro:rib z_offset="${base_len*0.35}"/>
+
+    <!-- Bolt holes in feet -->
+    <visual name="bh1"><origin xyz="${foot_dist_x} ${-hsg_r-rib_t-base_h} ${foot_off_z}" rpy="0 0 0"/><geometry><cylinder radius="${foot_r}" length="${base_h+0.002}"/></geometry></visual>
+    <visual name="bh2"><origin xyz="${-foot_dist_x} ${-hsg_r-rib_t-base_h} ${foot_off_z}" rpy="0 0 0"/><geometry><cylinder radius="${foot_r}" length="${base_h+0.002}"/></geometry></visual>
+    <visual name="bh3"><origin xyz="${foot_dist_x} ${-hsg_r-rib_t-base_h} ${-foot_off_z}" rpy="0 0 0"/><geometry><cylinder radius="${foot_r}" length="${base_h+0.002}"/></geometry></visual>
+    <visual name="bh4"><origin xyz="${-foot_dist_x} ${-hsg_r-rib_t-base_h} ${-foot_off_z}" rpy="0 0 0"/><geometry><cylinder radius="${foot_r}" length="${base_h+0.002}"/></geometry></visual>
+
+    <!-- ===== HOUSING (semi-transparent blue) ===== -->
+    <visual name="hsg_outer">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><cylinder radius="${hsg_r}" length="${hsg_len}"/></geometry>
+    </visual>
+    <!-- Inner shell to show wall thickness at ends -->
+    <visual name="hsg_inner_bore">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><cylinder radius="${hsg_r-hsg_wall}" length="${hsg_len*0.4}"/></geometry>
+    </visual>
+
+    <!-- Decorative rings (3) -->
+    <visual name="ring_a"><origin xyz="0 0 ${hsg_len/2-0.006}" rpy="0 0 0"/><geometry><cylinder radius="${hsg_r+0.002}" length="0.004"/></geometry></visual>
+    <visual name="ring_b"><origin xyz="0 0 0" rpy="0 0 0"/><geometry><cylinder radius="${hsg_r+0.002}" length="0.004"/></geometry></visual>
+    <visual name="ring_c"><origin xyz="0 0 ${-hsg_len/2+0.006}" rpy="0 0 0"/><geometry><cylinder radius="${hsg_r+0.002}" length="0.004"/></geometry></visual>
+
+    <!-- ===== LIFTING EYE ===== -->
+    <visual name="eye_base">
+      <origin xyz="0 ${hsg_r+eye_base_h/2} 0" rpy="0 0 0"/>
+      <geometry><cylinder radius="${eye_base_r}" length="${eye_base_h}"/></geometry>
+    </visual>
+    <visual name="eye_ring">
+      <origin xyz="0 ${hsg_r+eye_base_h+eye_ring_r} 0" rpy="0 0 0"/>
+      <geometry><cylinder radius="${eye_ring_r}" length="${eye_ring_t}"/></geometry>
+    </visual>
+
+    <!-- ===== FAN COVER ===== -->
+    <visual name="fcov_body">
+      <origin xyz="0 0 ${-hsg_len/2-fcov_gap-fcov_len/2}" rpy="0 0 0"/>
+      <geometry><cylinder radius="${fcov_r}" length="${fcov_len}"/></geometry>
+    </visual>
+    <visual name="fcov_rim">
+      <origin xyz="0 0 ${-hsg_len/2-fcov_gap}" rpy="0 0 0"/>
+      <geometry><cylinder radius="${fcov_r+0.004}" length="0.005"/></geometry>
+    </visual>
+    <!-- Radial vent slots on end face -->
+    <xacro:macro name="vent" params="i">
+      <visual>
+        <origin xyz="${fcov_r*0.55*cos(2*pi*i/fcov_vent_n)} ${fcov_r*0.55*sin(2*pi*i/fcov_vent_n)} ${-hsg_len/2-fcov_gap-fcov_len}" rpy="0 0 ${2*pi*i/fcov_vent_n}"/>
+        <geometry><box size="${fcov_r*0.75} 0.004 0.003"/></geometry>
+      </visual>
+    </xacro:macro>
+    <xacro:vent i="0"/><xacro:vent i="1"/><xacro:vent i="2"/><xacro:vent i="3"/>
+    <xacro:vent i="4"/><xacro:vent i="5"/><xacro:vent i="6"/><xacro:vent i="7"/>
+    <xacro:vent i="8"/><xacro:vent i="9"/><xacro:vent i="10"/><xacro:vent i="11"/>
+    <xacro:vent i="12"/><xacro:vent i="13"/><xacro:vent i="14"/><xacro:vent i="15"/>
+
+    <!-- ===== FRONT END CAP (3-step) ===== -->
+    <visual name="ecap1">
+      <origin xyz="0 0 ${hsg_len/2+ecap1_len/2}" rpy="0 0 0"/>
+      <geometry><cylinder radius="${ecap1_r}" length="${ecap1_len}"/></geometry>
+    </visual>
+    <visual name="ecap2">
+      <origin xyz="0 0 ${hsg_len/2+ecap1_len+ecap2_len/2}" rpy="0 0 0"/>
+      <geometry><cylinder radius="${ecap2_r}" length="${ecap2_len}"/></geometry>
+    </visual>
+    <visual name="ecap3">
+      <origin xyz="0 0 ${hsg_len/2+ecap1_len+ecap2_len+ecap3_len/2}" rpy="0 0 0"/>
+      <geometry><cylinder radius="${ecap3_r}" length="${ecap3_len}"/></geometry>
+    </visual>
+    <!-- Shaft hole (dark circle on end cap face) -->
+    <visual name="ecap_hole">
+      <origin xyz="0 0 ${hsg_len/2+ecap1_len+ecap2_len+ecap3_len}" rpy="0 0 0"/>
+      <geometry><cylinder radius="${ecap_hole_r}" length="0.002"/></geometry>
+    </visual>
+
+    <!-- ===== STATOR CORE ===== -->
+    <visual name="score_body">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><cylinder radius="${score_r}" length="${score_len}"/></geometry>
+    </visual>
+    <!-- Lamination ring grooves -->
+    <xacro:macro name="lam" params="z">
+      <visual><origin xyz="0 0 ${z}" rpy="0 0 0"/><geometry><cylinder radius="${score_r+0.001}" length="0.003"/></geometry></visual>
+    </xacro:macro>
+    <xacro:lam z="${-score_len/2+0.018}"/><xacro:lam z="${-score_len/2+0.036}"/>
+    <xacro:lam z="${-score_len/2+0.054}"/><xacro:lam z="${-score_len/2+0.072}"/>
+    <xacro:lam z="${-score_len/2+0.090}"/><xacro:lam z="${-score_len/2+0.108}"/>
+    <xacro:lam z="${-score_len/2+0.126}"/><xacro:lam z="${-score_len/2+0.144}"/>
+
+    <!-- ===== END WINDINGS (torus-like copper rings) ===== -->
+    <!-- Front winding -->
+    <visual name="wndg_f_outer">
+      <origin xyz="0 0 ${score_len/2+wndg_minor_r/2}" rpy="0 0 0"/>
+      <geometry><cylinder radius="${wndg_major_r+wndg_minor_r}" length="${wndg_minor_r}"/></geometry>
+    </visual>
+    <visual name="wndg_f_inner_hole">
+      <origin xyz="0 0 ${score_len/2+wndg_minor_r/2}" rpy="0 0 0"/>
+      <geometry><cylinder radius="${wndg_major_r-wndg_minor_r}" length="${wndg_minor_r+0.002}"/></geometry>
+    </visual>
+    <!-- Rear winding -->
+    <visual name="wndg_r_outer">
+      <origin xyz="0 0 ${-score_len/2-wndg_minor_r/2}" rpy="0 0 0"/>
+      <geometry><cylinder radius="${wndg_major_r+wndg_minor_r}" length="${wndg_minor_r}"/></geometry>
+    </visual>
+    <visual name="wndg_r_inner_hole">
+      <origin xyz="0 0 ${-score_len/2-wndg_minor_r/2}" rpy="0 0 0"/>
+      <geometry><cylinder radius="${wndg_major_r-wndg_minor_r}" length="${wndg_minor_r+0.002}"/></geometry>
+    </visual>
+
+    <!-- Winding surface grooves (slant lines, 24 around) -->
+    <xacro:macro name="wndg_groove" params="angle z_face signed">
+      <visual>
+        <origin xyz="${wndg_major_r*cos(angle)} ${wndg_major_r*sin(angle)} ${z_face}" rpy="${pi/2} ${signed*pi/8} ${angle}"/>
+        <geometry><box size="0.0025 0.0025 ${wndg_minor_r+0.002}"/></geometry>
+      </visual>
+    </xacro:macro>
+    <xacro:wndg_groove angle="0.0"        z_face="${score_len/2+wndg_minor_r/2}" signed="1"/>
+    <xacro:wndg_groove angle="${pi/12}"   z_face="${score_len/2+wndg_minor_r/2}" signed="1"/>
+    <xacro:wndg_groove angle="${pi/6}"    z_face="${score_len/2+wndg_minor_r/2}" signed="1"/>
+    <xacro:wndg_groove angle="${pi/4}"    z_face="${score_len/2+wndg_minor_r/2}" signed="1"/>
+    <xacro:wndg_groove angle="${pi/3}"    z_face="${score_len/2+wndg_minor_r/2}" signed="1"/>
+    <xacro:wndg_groove angle="${5*pi/12}" z_face="${score_len/2+wndg_minor_r/2}" signed="1"/>
+    <xacro:wndg_groove angle="${pi/2}"    z_face="${score_len/2+wndg_minor_r/2}" signed="1"/>
+    <xacro:wndg_groove angle="${7*pi/12}" z_face="${score_len/2+wndg_minor_r/2}" signed="1"/>
+    <xacro:wndg_groove angle="${2*pi/3}"  z_face="${score_len/2+wndg_minor_r/2}" signed="1"/>
+    <xacro:wndg_groove angle="${3*pi/4}"  z_face="${score_len/2+wndg_minor_r/2}" signed="1"/>
+    <xacro:wndg_groove angle="${5*pi/6}"  z_face="${score_len/2+wndg_minor_r/2}" signed="1"/>
+    <xacro:wndg_groove angle="${11*pi/12}"z_face="${score_len/2+wndg_minor_r/2}" signed="1"/>
+    <xacro:wndg_groove angle="${pi}"      z_face="${score_len/2+wndg_minor_r/2}" signed="1"/>
+    <xacro:wndg_groove angle="${13*pi/12}"z_face="${score_len/2+wndg_minor_r/2}" signed="1"/>
+    <xacro:wndg_groove angle="${7*pi/6}"  z_face="${score_len/2+wndg_minor_r/2}" signed="1"/>
+    <xacro:wndg_groove angle="${5*pi/4}"  z_face="${score_len/2+wndg_minor_r/2}" signed="1"/>
+    <xacro:wndg_groove angle="${4*pi/3}"  z_face="${score_len/2+wndg_minor_r/2}" signed="1"/>
+    <xacro:wndg_groove angle="${17*pi/12}"z_face="${score_len/2+wndg_minor_r/2}" signed="1"/>
+    <xacro:wndg_groove angle="${3*pi/2}"  z_face="${score_len/2+wndg_minor_r/2}" signed="1"/>
+    <xacro:wndg_groove angle="${19*pi/12}"z_face="${score_len/2+wndg_minor_r/2}" signed="1"/>
+    <xacro:wndg_groove angle="${5*pi/3}"  z_face="${score_len/2+wndg_minor_r/2}" signed="1"/>
+    <xacro:wndg_groove angle="${7*pi/4}"  z_face="${score_len/2+wndg_minor_r/2}" signed="1"/>
+    <xacro:wndg_groove angle="${11*pi/6}" z_face="${score_len/2+wndg_minor_r/2}" signed="1"/>
+    <xacro:wndg_groove angle="${23*pi/12}"z_face="${score_len/2+wndg_minor_r/2}" signed="1"/>
+
+    <!-- ===== TERMINAL BOX ===== -->
+    <visual name="tbox">
+      <origin xyz="0 ${hsg_r+tbox_y/2} ${tbox_off_z}" rpy="0 0 0"/>
+      <geometry><box size="${tbox_x} ${tbox_y} ${tbox_z}"/></geometry>
+    </visual>
+    <visual name="tbox_lid">
+      <origin xyz="0 ${hsg_r+tbox_y+0.003} ${tbox_off_z}" rpy="0 0 0"/>
+      <geometry><box size="${tbox_x+0.006} 0.006 ${tbox_z+0.006}"/></geometry>
+    </visual>
+
+    <!-- No collision -->
+  </link>
+
+  <joint name="stator_to_world" type="fixed">
+    <parent link="world"/>
+    <child link="stator_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ================================================================ -->
+  <!-- ROTOR LINK                                                       -->
+  <!-- ================================================================ -->
+  <link name="rotor_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="5.0" />
+      <inertia ixx="0.004" ixy="0" ixz="0" iyy="0.004" iyz="0" izz="0.001" />
+    </inertial>
+
+    <!-- Rotor core -->
+    <visual name="rcore">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><cylinder radius="${rcore_r}" length="${rcore_len}"/></geometry>
+    </visual>
+    <!-- Rotor lamination rings -->
+    <xacro:macro name="rlam" params="z">
+      <visual><origin xyz="0 0 ${z}" rpy="0 0 0"/><geometry><cylinder radius="${rcore_r+0.001}" length="0.003"/></geometry></visual>
+    </xacro:macro>
+    <xacro:rlam z="${-rcore_len/2+0.022}"/><xacro:rlam z="${-rcore_len/2+0.048}"/>
+    <xacro:rlam z="${-rcore_len/2+0.074}"/><xacro:rlam z="${-rcore_len/2+0.100}"/>
+    <xacro:rlam z="${-rcore_len/2+0.126}"/><xacro:rlam z="${-rcore_len/2+0.152}"/>
+
+    <!-- Magnets (8) -->
+    <xacro:macro name="mag" params="a">
+      <visual>
+        <origin xyz="${rcore_r*0.72*cos(a)} ${rcore_r*0.72*sin(a)} 0" rpy="0 0 ${a}"/>
+        <geometry><box size="${rcore_r*0.22} ${rcore_r*0.32} ${rcore_len*0.70}"/></geometry>
+      </visual>
+    </xacro:macro>
+    <xacro:mag a="0.0"/><xacro:mag a="${pi/4}"/><xacro:mag a="${pi/2}"/><xacro:mag a="${3*pi/4}"/>
+    <xacro:mag a="${pi}"/><xacro:mag a="${5*pi/4}"/><xacro:mag a="${3*pi/2}"/><xacro:mag a="${7*pi/4}"/>
+
+    <!-- End rings (aluminum) -->
+    <visual name="ering_f">
+      <origin xyz="0 0 ${rcore_len/2+ering_w/2}" rpy="0 0 0"/>
+      <geometry><cylinder radius="${ering_r}" length="${ering_w}"/></geometry>
+    </visual>
+    <visual name="ering_b">
+      <origin xyz="0 0 ${-rcore_len/2-ering_w/2}" rpy="0 0 0"/>
+      <geometry><cylinder radius="${ering_r}" length="${ering_w}"/></geometry>
+    </visual>
+    <!-- End ring vanes (16 trapezoidal blocks per end) -->
+    <xacro:macro name="vane" params="a">
+      <visual>
+        <origin xyz="${ering_r*0.82*cos(2*pi*a/ering_vane_n)} ${ering_r*0.82*sin(2*pi*a/ering_vane_n)} ${rcore_len/2+ering_w/2}" rpy="0 0 ${2*pi*a/ering_vane_n}"/>
+        <geometry><box size="${ering_r*0.16} 0.007 ${ering_w+0.002}"/></geometry>
+      </visual>
+    </xacro:macro>
+    <xacro:vane a="0"/><xacro:vane a="1"/><xacro:vane a="2"/><xacro:vane a="3"/>
+    <xacro:vane a="4"/><xacro:vane a="5"/><xacro:vane a="6"/><xacro:vane a="7"/>
+    <xacro:vane a="8"/><xacro:vane a="9"/><xacro:vane a="10"/><xacro:vane a="11"/>
+    <xacro:vane a="12"/><xacro:vane a="13"/><xacro:vane a="14"/><xacro:vane a="15"/>
+
+    <!-- Shaft - center -->
+    <visual name="shaft_c">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><cylinder radius="${shaft_c_r}" length="${rcore_len+ering_w*2+0.03}"/></geometry>
+    </visual>
+    <!-- Shaft - mid front -->
+    <visual name="shaft_mf">
+      <origin xyz="0 0 ${rcore_len/2+ering_w+0.02}" rpy="0 0 0"/>
+      <geometry><cylinder radius="${shaft_m_r}" length="0.030"/></geometry>
+    </visual>
+    <!-- Shaft - output -->
+    <visual name="shaft_out">
+      <origin xyz="0 0 ${rcore_len/2+ering_w+0.02+0.015+shaft_out/2}" rpy="0 0 0"/>
+      <geometry><cylinder radius="${shaft_o_r}" length="${shaft_out}"/></geometry>
+    </visual>
+    <!-- Keyway -->
+    <visual name="keyway">
+      <origin xyz="${shaft_o_r} 0 ${rcore_len/2+ering_w+0.05+shaft_out-kw_len/2-0.005}" rpy="0 0 0"/>
+      <geometry><box size="${kw_d} ${kw_w} ${kw_len}"/></geometry>
+    </visual>
+    <!-- Shaft - mid rear -->
+    <visual name="shaft_mb">
+      <origin xyz="0 0 ${-rcore_len/2-ering_w-0.02}" rpy="0 0 0"/>
+      <geometry><cylinder radius="${shaft_m_r}" length="0.025"/></geometry>
+    </visual>
+    <!-- Shaft - rear (for fan) -->
+    <visual name="shaft_rear">
+      <origin xyz="0 0 ${-rcore_len/2-ering_w-0.02-0.0125-shaft_rear/2}" rpy="0 0 0"/>
+      <geometry><cylinder radius="${shaft_o_r}" length="${shaft_rear}"/></geometry>
+    </visual>
+
+    <!-- Cooling fan hub -->
+    <visual name="fan_hub">
+      <origin xyz="0 0 ${-rcore_len/2-ering_w-0.02-0.0125-shaft_rear+0.014}" rpy="0 0 0"/>
+      <geometry><cylinder radius="${fan_hub_r}" length="${fan_hub_len}"/></geometry>
+    </visual>
+    <!-- Fan blades (7, rotated for slight pitch) -->
+    <xacro:macro name="fblade" params="n">
+      <xacro:property name="fa" value="${2*pi*n/fan_blade_n}"/>
+      <visual>
+        <origin xyz="${(fan_hub_r+fan_blade_r)/2*cos(fa)} ${(fan_hub_r+fan_blade_r)/2*sin(fa)} ${-rcore_len/2-ering_w-0.02-0.0125-shaft_rear+0.014}" rpy="0 ${pi/12} ${fa}"/>
+        <geometry><box size="${fan_blade_r-fan_hub_r} ${fan_blade_t} ${fan_blade_w}"/></geometry>
+      </visual>
+    </xacro:macro>
+    <xacro:fblade n="0"/><xacro:fblade n="1"/><xacro:fblade n="2"/>
+    <xacro:fblade n="3"/><xacro:fblade n="4"/><xacro:fblade n="5"/>
+    <xacro:fblade n="6"/>
+
+    <!-- Rotor collision -->
+    <collision name="rotor_col">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><cylinder radius="${rcore_r+0.003}" length="${rcore_len+0.05}"/></geometry>
+    </collision>
+  </link>
+
+  <!-- ================================================================ -->
+  <!-- JOINT                                                             -->
+  <!-- ================================================================ -->
+  <joint name="rotor_joint" type="revolute">
+    <parent link="stator_link"/>
+    <child link="rotor_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="200" velocity="1200" lower="-1e16" upper="1e16"/>
+    <dynamics damping="0.0005" friction="0.0"/>
+  </joint>
+
+  <!-- ================================================================ -->
+  <!-- GAZEBO OGRE MATERIALS (from materials/scripts/pmsm.material)     -->
+  <!-- ================================================================ -->
+
+  <!-- Helper macro for OGRE material reference -->
+  <xacro:macro name="ogre_mat" params="ref name">
+    <gazebo reference="${ref}">
+      <visual>
+        <material>
+          <script>
+            <uri>file://${pkg_path}/materials/scripts</uri>
+            <name>${name}</name>
+          </script>
+        </material>
+      </visual>
+    </gazebo>
+  </xacro:macro>
+
+  <!-- Housing: transparent blue (scene_blend alpha_blend + depth_write off) -->
+  <xacro:ogre_mat ref="stator_link::hsg_outer"      name="PMSM/HousingBlue"/>
+  <xacro:ogre_mat ref="stator_link::hsg_inner_bore"  name="PMSM/HousingBlue"/>
+  <xacro:ogre_mat ref="stator_link::ring_a"          name="PMSM/HousingRing"/>
+  <xacro:ogre_mat ref="stator_link::ring_b"          name="PMSM/HousingRing"/>
+  <xacro:ogre_mat ref="stator_link::ring_c"          name="PMSM/HousingRing"/>
+
+  <!-- Base -->
+  <xacro:ogre_mat ref="stator_link::base_plate"      name="PMSM/BasePlate"/>
+  <xacro:ogre_mat ref="stator_link::bh1"             name="PMSM/BoltHole"/>
+  <xacro:ogre_mat ref="stator_link::bh2"             name="PMSM/BoltHole"/>
+  <xacro:ogre_mat ref="stator_link::bh3"             name="PMSM/BoltHole"/>
+  <xacro:ogre_mat ref="stator_link::bh4"             name="PMSM/BoltHole"/>
+
+  <!-- Lifting eye -->
+  <xacro:ogre_mat ref="stator_link::eye_base"        name="PMSM/LiftingEye"/>
+  <xacro:ogre_mat ref="stator_link::eye_ring"        name="PMSM/LiftingEye"/>
+
+  <!-- Fan cover -->
+  <xacro:ogre_mat ref="stator_link::fcov_body"       name="PMSM/FanCover"/>
+  <xacro:ogre_mat ref="stator_link::fcov_rim"        name="PMSM/FanCover"/>
+
+  <!-- End cap -->
+  <xacro:ogre_mat ref="stator_link::ecap1"           name="PMSM/EndCap"/>
+  <xacro:ogre_mat ref="stator_link::ecap2"           name="PMSM/EndCap"/>
+  <xacro:ogre_mat ref="stator_link::ecap3"           name="PMSM/EndCap"/>
+  <xacro:ogre_mat ref="stator_link::ecap_hole"       name="PMSM/BoltHole"/>
+
+  <!-- Stator core -->
+  <xacro:ogre_mat ref="stator_link::score_body"      name="PMSM/StatorCore"/>
+
+  <!-- End windings -->
+  <xacro:ogre_mat ref="stator_link::wndg_f_outer"    name="PMSM/CopperWinding"/>
+  <xacro:ogre_mat ref="stator_link::wndg_f_inner_hole" name="PMSM/BoltHole"/>
+  <xacro:ogre_mat ref="stator_link::wndg_r_outer"    name="PMSM/CopperWinding"/>
+  <xacro:ogre_mat ref="stator_link::wndg_r_inner_hole" name="PMSM/BoltHole"/>
+
+  <!-- Terminal box -->
+  <xacro:ogre_mat ref="stator_link::tbox"            name="PMSM/TerminalBox"/>
+  <xacro:ogre_mat ref="stator_link::tbox_lid"        name="PMSM/TerminalBox"/>
+
+  <!-- Rotor core -->
+  <xacro:ogre_mat ref="rotor_link::rcore"            name="PMSM/RotorCore"/>
+
+  <!-- Magnets -->
+  <xacro:macro name="mag_mat" params="vname">
+    <xacro:ogre_mat ref="rotor_link::${vname}" name="PMSM/MagnetRed"/>
+  </xacro:macro>
+  <xacro:mag_mat vname="mag_0"/><xacro:mag_mat vname="mag_1"/><xacro:mag_mat vname="mag_2"/><xacro:mag_mat vname="mag_3"/>
+  <xacro:mag_mat vname="mag_4"/><xacro:mag_mat vname="mag_5"/><xacro:mag_mat vname="mag_6"/><xacro:mag_mat vname="mag_7"/>
+
+  <!-- End rings -->
+  <xacro:ogre_mat ref="rotor_link::ering_f"          name="PMSM/EndRingAlu"/>
+  <xacro:ogre_mat ref="rotor_link::ering_b"          name="PMSM/EndRingAlu"/>
+
+  <!-- Shaft -->
+  <xacro:ogre_mat ref="rotor_link::shaft_c"          name="PMSM/ShaftSteel"/>
+  <xacro:ogre_mat ref="rotor_link::shaft_mf"         name="PMSM/ShaftSteel"/>
+  <xacro:ogre_mat ref="rotor_link::shaft_out"        name="PMSM/ShaftSteel"/>
+  <xacro:ogre_mat ref="rotor_link::shaft_mb"         name="PMSM/ShaftSteel"/>
+  <xacro:ogre_mat ref="rotor_link::shaft_rear"       name="PMSM/ShaftSteel"/>
+
+  <!-- Keyway -->
+  <xacro:ogre_mat ref="rotor_link::keyway"           name="PMSM/Keyway"/>
+
+  <!-- Fan -->
+  <xacro:ogre_mat ref="rotor_link::fan_hub"          name="PMSM/FanPlastic"/>
+
+  <!-- ================================================================ -->
+  <!-- PLUGIN                                                            -->
+  <!-- ================================================================ -->
+  <gazebo>
+    <plugin name="pmsm_plugin" filename="libpmsm_plugin.so">
+      <Rs>${Rs}</Rs>
+      <Ld>${Ld}</Ld>
+      <Lq>${Lq}</Lq>
+      <fluxLinkage>${flux_linkage}</fluxLinkage>
+      <polePairs>${pole_pairs}</polePairs>
+      <rotorInertia>${rotor_inertia}</rotorInertia>
+      <dampingCoeff>${damping_coeff}</dampingCoeff>
+      <Vdc>${Vdc}</Vdc>
+      <maxCurrent>${max_current}</maxCurrent>
+      <robotNamespace>pmsm</robotNamespace>
+      <commandTopic>motor_cmd</commandTopic>
+      <stateTopic>motor_state</stateTopic>
+      <updateRate>${update_rate}</updateRate>
+      <jointName>rotor_joint</jointName>
+      <initialRotorAngle>${initial_angle}</initialRotorAngle>
+    </plugin>
+  </gazebo>
+
+</robot>

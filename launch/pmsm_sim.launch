@@ -1,0 +1,105 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- ========================================================= -->
+  <!-- PMSM Motor Simulation Launch File                          -->
+  <!-- ========================================================= -->
+  <!--                                                            -->
+  <!-- Usage:                                                     -->
+  <!--   roslaunch pmsm_gazebo pmsm_sim.launch                    -->
+  <!--                                                            -->
+  <!--   # With custom parameters:                                -->
+  <!--   roslaunch pmsm_gazebo pmsm_sim.launch                    -->
+  <!--       Rs:=3.0 Ld:=0.01 Lq:=0.025 pole_pairs:=4            -->
+  <!--                                                            -->
+  <!--   # Headless mode (no GUI):                                -->
+  <!--   roslaunch pmsm_gazebo pmsm_sim.launch gui:=false         -->
+  <!--                                                            -->
+  <!--   # Paused on start:                                       -->
+  <!--   roslaunch pmsm_gazebo pmsm_sim.launch paused:=true       -->
+  <!-- ========================================================= -->
+
+  <!-- ============================================ -->
+  <!-- Arguments -->
+  <!-- ============================================ -->
+  <arg name="world"    default="$(find pmsm_gazebo)/worlds/pmsm_world.world"/>
+  <arg name="gui"      default="true"/>
+  <arg name="paused"   default="false"/>
+  <arg name="verbose"  default="false"/>
+  <arg name="debug"    default="false"/>
+
+  <!-- Motor parameters (can be overridden via command line) -->
+  <arg name="Rs"             default="2.875" />     <!-- Stator resistance [Ohm] -->
+  <arg name="Ld"             default="0.0085" />    <!-- d-axis inductance [H] -->
+  <arg name="Lq"             default="0.0228" />    <!-- q-axis inductance [H] -->
+  <arg name="flux_linkage"   default="0.175" />     <!-- PM flux linkage [Wb] -->
+  <arg name="pole_pairs"     default="4" />         <!-- Pole pairs -->
+  <arg name="rotor_inertia"  default="0.0008" />    <!-- Rotor inertia [kg·m²] -->
+  <arg name="damping_coeff"  default="0.001" />     <!-- Damping [N·m·s] -->
+  <arg name="Vdc"            default="300.0" />     <!-- DC bus voltage [V] -->
+  <arg name="max_current"    default="20.0" />      <!-- Max current [A] -->
+  <arg name="initial_angle"  default="0.0" />       <!-- Initial rotor angle [rad] -->
+  <arg name="update_rate"    default="10000.0" />   <!-- Plugin update rate [Hz] -->
+
+  <!-- ============================================ -->
+  <!-- Load motor params to ROS Parameter Server    -->
+  <!-- ============================================ -->
+  <rosparam command="load"
+            file="$(find pmsm_gazebo)/config/pmsm_params.yaml" />
+
+  <!-- ============================================ -->
+  <!-- OGRE material path for Gazebo transparency   -->
+  <!-- ============================================ -->
+  <env name="GAZEBO_RESOURCE_PATH"
+       value="$(find pmsm_gazebo):$(optenv GAZEBO_RESOURCE_PATH)"/>
+
+  <!-- ============================================ -->
+  <!-- Start Gazebo                                 -->
+  <!-- ============================================ -->
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="world_name" value="$(arg world)"/>
+    <arg name="gui"        value="$(arg gui)"/>
+    <arg name="paused"     value="$(arg paused)"/>
+    <arg name="verbose"    value="$(arg verbose)"/>
+    <arg name="debug"      value="$(arg debug)"/>
+  </include>
+
+  <!-- ============================================ -->
+  <!-- Generate URDF from xacro with parameters     -->
+  <!-- ============================================ -->
+  <param name="robot_description"
+         command="$(find xacro)/xacro
+           '$(find pmsm_gazebo)/urdf/pmsm.urdf.xacro'
+           pkg_path:=$(find pmsm_gazebo)
+           Rs:=$(arg Rs)
+           Ld:=$(arg Ld)
+           Lq:=$(arg Lq)
+           flux_linkage:=$(arg flux_linkage)
+           pole_pairs:=$(arg pole_pairs)
+           rotor_inertia:=$(arg rotor_inertia)
+           damping_coeff:=$(arg damping_coeff)
+           Vdc:=$(arg Vdc)
+           max_current:=$(arg max_current)
+           initial_angle:=$(arg initial_angle)
+           update_rate:=$(arg update_rate)" />
+
+  <!-- ============================================ -->
+  <!-- Spawn the motor model in Gazebo              -->
+  <!-- ============================================ -->
+  <node name="spawn_pmsm"
+        pkg="gazebo_ros"
+        type="spawn_model"
+        args="-param robot_description
+              -urdf
+              -model ipmsm_motor
+              -x 0 -y 0 -z 0.10
+              -R 0 -P 0 -Y 0"
+        output="screen" />
+
+  <!-- ============================================ -->
+  <!-- Optional: RViz for visualization            -->
+  <!-- ============================================ -->
+  <!-- <node name="rviz" pkg="rviz" type="rviz" -->
+  <!--       args="-d $(find pmsm_gazebo)/config/pmsm.rviz" -->
+  <!--       if="$(arg gui)" /> -->
+
+</launch>

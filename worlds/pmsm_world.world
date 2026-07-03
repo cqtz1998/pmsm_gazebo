@@ -1,0 +1,65 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <world name="pmsm_world">
+
+    <!-- ============================================ -->
+    <!-- Physics Engine Configuration -->
+    <!-- ============================================ -->
+    <physics type="ode">
+      <!-- Real-time update rate: 1000 Hz for accurate motor simulation -->
+      <real_time_update_rate>1000</real_time_update_rate>
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+
+      <ode>
+        <solver>
+          <type>quick</type>
+          <iters>50</iters>
+          <sor>1.3</sor>
+        </solver>
+        <constraints>
+          <cfm>0.0</cfm>
+          <erp>0.2</erp>
+          <contact_max_correcting_velocity>100.0</contact_max_correcting_velocity>
+          <contact_surface_layer>0.001</contact_surface_layer>
+        </constraints>
+      </ode>
+    </physics>
+
+    <!-- ============================================ -->
+    <!-- Ground Plane -->
+    <!-- ============================================ -->
+    <include>
+      <uri>model://ground_plane</uri>
+    </include>
+
+    <!-- ============================================ -->
+    <!-- Sun / Lighting -->
+    <!-- ============================================ -->
+    <include>
+      <uri>model://sun</uri>
+    </include>
+
+    <!-- ============================================ -->
+    <!-- Ambient Lighting -->
+    <!-- ============================================ -->
+    <light name="ambient_light" type="directional">
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.6 0.6 0.6 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>0 0 -1</direction>
+      <cast_shadows>false</cast_shadows>
+    </light>
+
+    <!-- ============================================ -->
+    <!-- GUI Camera Default Pose -->
+    <!-- ============================================ -->
+    <gui fullscreen="0">
+      <camera name="user_camera">
+        <pose>0.3 -0.3 0.2 0 0.5 2.5</pose>
+        <view_controller>orbit</view_controller>
+      </camera>
+    </gui>
+
+  </world>
+</sdf>
